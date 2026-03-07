@@ -1,0 +1,178 @@
+<div class="container">
+  <div style="text-align: center; max-width: 800px; margin: 0 auto 40px auto;">
+    <h1 style="display: block; width: 100%; margin-bottom: 16px;">Explore Destinations</h1>
+    <p class="subtitle" style="display: block; width: 100%;">Discover amazing places around the world</p>
+  </div>
+
+  <!-- Search and Filter Controls - Event Binding Examples -->
+  <div class="controls-section">
+    <div class="search-box">
+      <mat-icon class="search-prefix">search</mat-icon>
+      <input 
+        type="text" 
+        placeholder="Search destinations..." 
+        (input)="onSearch($event)"
+        [value]="searchTerm"
+        class="search-input">
+      @if (searchTerm) {
+        <button class="clear-search" (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+
+    <div class="filter-controls">
+      <label><mat-icon class="label-icon">star</mat-icon> Rating:</label>
+      <button 
+        *ngFor="let rating of [0, 3, 4, 5]" 
+        (click)="filterByRating(rating)"
+        [ngClass]="{'active': selectedRating === rating}"
+        class="filter-btn">
+        {{ rating === 0 ? 'All' : rating + '+ ★' }}
+      </button>
+    </div>
+
+    <div class="country-filter" *ngIf="countries.length > 0">
+      <label><mat-icon class="label-icon">public</mat-icon> Country:</label>
+      <div class="country-chips">
+        @for (country of countries; track country) {
+          <button 
+            class="country-chip"
+            [ngClass]="{'active': selectedCountry === country}"
+            (click)="filterByCountry(country)">
+            {{ country }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="sort-controls">
+      <label><mat-icon class="label-icon">sort</mat-icon> Sort:</label>
+      <button 
+        (click)="onSort('name')"
+        [ngClass]="{'active': sortBy === 'name'}"
+        class="sort-btn">
+        <mat-icon>sort_by_alpha</mat-icon> Name
+      </button>
+      <button 
+        (click)="onSort('rating')"
+        [ngClass]="{'active': sortBy === 'rating'}"
+        class="sort-btn">
+        <mat-icon>star</mat-icon> Rating
+      </button>
+      <button 
+        (click)="onSort('country')"
+        [ngClass]="{'active': sortBy === 'country'}"
+        class="sort-btn">
+        <mat-icon>flag</mat-icon> Country
+      </button>
+    </div>
+
+    <div class="controls-right">
+      <button (click)="toggleViewMode()" class="view-btn" [matBadge]="filteredDestinations.length" matBadgeColor="accent" matBadgeSize="small">
+        <mat-icon>{{ viewMode === 'grid' ? 'view_list' : 'view_module' }}</mat-icon>
+      </button>
+      <button class="clear-all-btn" *ngIf="hasActiveFilters()" (click)="clearAllFilters()">
+        <mat-icon>filter_list_off</mat-icon> Clear
+      </button>
+    </div>
+  </div>
+
+  <div class="results-info" [ngStyle]="{'color': filteredDestinations.length === 0 ? '#f44336' : '#4caf50'}">
+    <mat-icon>{{ filteredDestinations.length === 0 ? 'search_off' : 'check_circle' }}</mat-icon>
+    Found {{ filteredDestinations.length }} destination(s)
+    <span *ngIf="hasActiveFilters()"> (filtered from {{ destinations.length }})</span>
+  </div>
+
+  <!-- No Results -->
+  @if (filteredDestinations.length === 0) {
+    <div class="no-results">
+      <mat-icon class="no-results-icon">travel_explore</mat-icon>
+      <h2>No destinations found</h2>
+      <p>Try adjusting your search or filters</p>
+      <button mat-raised-button color="primary" (click)="clearAllFilters()">
+        <mat-icon>refresh</mat-icon> Reset Filters
+      </button>
+    </div>
+  }
+
+  <!-- ngClass and ngStyle directives for dynamic styling -->
+  <div 
+    [ngClass]="{'destinations-grid': viewMode === 'grid', 'destinations-list': viewMode === 'list'}">
+    @for (destination of filteredDestinations; track destination.id) {
+      <mat-card 
+        class="destination-card"
+        [appHighlightTopDestination]="destination.rating"
+        [ngClass]="{'hovered': hoveredCardId === destination.id, 'high-rating': destination.rating >= 4.5, 'expanded': expandedCardId === destination.id}"
+        [ngStyle]="{'box-shadow': '0 ' + getCardElevation(destination.id) + ' 24px rgba(0,0,0,0.15)'}"
+        (mouseenter)="onCardHover(destination.id)"
+        (mouseleave)="onCardHover(null)">
+        
+        <div class="card-image-wrapper">
+          <img mat-card-image [src]="destination.imageUrl" [alt]="destination.name" />
+          <div class="image-overlay">
+            <span class="price-from" *ngIf="getMinPrice(destination.id) > 0">
+              From ₹{{ getMinPrice(destination.id) | number }}
+            </span>
+            <span class="pkg-count">
+              {{ getPackagesForDestination(destination.id).length }} packages
+            </span>
+          </div>
+          <div class="card-badge" *ngIf="destination.rating >= 4.5">
+            <mat-icon>emoji_events</mat-icon> Top Rated
+          </div>
+        </div>
+
+        <mat-card-header>
+          <mat-card-title>{{ destination.name }}, {{ destination.country }}</mat-card-title>
+          <mat-card-subtitle>
+            <!-- ngFor with rating stars -->
+            <span class="rating-stars">
+              @for (star of [1,2,3,4,5]; track star) {
+                <mat-icon 
+                  class="rating-icon"
+                  [ngStyle]="{'color': star <= destination.rating ? '#ffd700' : '#ddd'}">
+                  {{ star <= destination.rating ? 'star' : 'star_border' }}
+                </mat-icon>
+              }
+            </span>
+            <span class="rating-value" [ngStyle]="{'font-weight': destination.rating >= 4.5 ? 'bold' : 'normal'}">{{ destination.rating }}</span>
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="dest-description">{{ destination.description }}</p>
+          <div class="activities">
+            <strong><mat-icon class="inline-icon">local_activity</mat-icon> Popular Activities:</strong>
+            <mat-chip-set>
+              @for (activity of destination.popularActivities; track activity) {
+                <mat-chip>{{ activity }}</mat-chip>
+              }
+            </mat-chip-set>
+          </div>
+          
+          <!-- Expandable packages section -->
+          <button class="expand-btn" (click)="toggleExpand(destination.id); $event.stopPropagation()">
+            <mat-icon>{{ expandedCardId === destination.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+            {{ expandedCardId === destination.id ? 'Hide' : 'Show' }} {{ getPackagesForDestination(destination.id).length }} Packages
+          </button>
+
+          <div class="packages-section" *ngIf="expandedCardId === destination.id">
+            <h3><mat-icon class="inline-icon">inventory_2</mat-icon> Available Packages</h3>
+            @for (pkg of getPackagesForDestination(destination.id); track pkg.id) {
+              <div class="package-item" [appPromoOffer]="pkg.price < 140000" promoText="Best Value!">
+                <div class="package-info">
+                  <strong>{{ pkg.name }}</strong>
+                  <span class="package-duration"><mat-icon class="tiny-icon">schedule</mat-icon> {{ pkg.duration }} days</span>
+                </div>
+                <div class="package-price">{{ pkg.price | currency:'INR':'symbol':'1.0-0' }}</div>
+                <a mat-raised-button color="primary" [routerLink]="['/package', pkg.id]" class="view-pkg-btn">
+                  View Details
+                </a>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</div>

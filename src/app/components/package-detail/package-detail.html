@@ -1,0 +1,150 @@
+<div class="container">
+  @if (package && destination) {
+    <div class="header-actions">
+      <button mat-raised-button routerLink="/destinations" class="back-btn">
+        <mat-icon>arrow_back</mat-icon> Back to Destinations
+      </button>
+      
+      <div class="action-btns">
+        <div class="share-wrapper">
+          <button mat-icon-button (click)="toggleShareMenu()" class="share-btn" matTooltip="Share">
+            <mat-icon>share</mat-icon>
+          </button>
+          @if (showShareMenu) {
+            <div class="share-menu">
+              <button mat-button (click)="copyLink()"><mat-icon>link</mat-icon> Copy Link</button>
+            </div>
+          }
+        </div>
+
+        <button 
+          mat-icon-button 
+          (click)="toggleFavorite()"
+          [ngClass]="{'favorite-active': isFavorite}"
+          class="favorite-btn"
+          [matTooltip]="isFavorite ? 'Remove from favorites' : 'Add to favorites'">
+          <mat-icon>{{ isFavorite ? 'favorite' : 'favorite_border' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <mat-card class="package-card">
+      <!-- Image Gallery with nav arrows -->
+      <div class="image-gallery" [ngClass]="{'zoomed': isImageZoomed}">
+        <img mat-card-image 
+          [src]="selectedImage" 
+          [alt]="package.name" 
+          class="main-image" 
+          (click)="toggleImageZoom()" />
+        <button class="gallery-nav prev" (click)="prevImage()" matTooltip="Previous">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button class="gallery-nav next" (click)="nextImage()" matTooltip="Next">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+        <div class="image-counter">{{ imageGallery.indexOf(selectedImage) + 1 }} / {{ imageGallery.length }}</div>
+        <div class="thumbnail-container">
+          <img 
+            *ngFor="let img of imageGallery; let i = index"
+            [src]="img"
+            [alt]="'View ' + (i + 1)"
+            [ngClass]="{'selected-thumbnail': selectedImage === img}"
+            (click)="selectImage(img)"
+            class="thumbnail" />
+        </div>
+      </div>
+      
+      <mat-card-header>
+        <mat-card-title>{{ package.name }}</mat-card-title>
+        <mat-card-subtitle>
+          <mat-icon class="inline-icon">location_on</mat-icon>
+          {{ destination.name }}, {{ destination.country }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Countdown & Quick Stats -->
+        <div class="quick-stats">
+          <div class="stat-chip">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ package.duration }} Days</span>
+          </div>
+          <div class="stat-chip price-chip" [ngClass]="getPriceCategory()">
+            <mat-icon>currency_rupee</mat-icon>
+            <span>₹{{ package.price | number }}</span>
+          </div>
+          <div class="stat-chip countdown-chip" [ngStyle]="{'background': getAvailabilityColor() + '20', 'color': getAvailabilityColor()}">
+            <mat-icon>timer</mat-icon>
+            <span>{{ getAvailabilityLabel() }}</span>
+          </div>
+          <div class="stat-chip" [ngStyle]="{'background': destination.rating >= 4.5 ? '#ffd70030' : '#e0e0e0'}">
+            <mat-icon [ngStyle]="{'color': '#ffa726'}">star</mat-icon>
+            <span>{{ destination.rating }}/5</span>
+          </div>
+        </div>
+
+        <div class="package-meta">
+          <div class="meta-item">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ package.duration }} Days</span>
+          </div>
+          <div 
+            class="meta-item price"
+            [ngClass]="getPriceCategory()"
+            [ngStyle]="{'font-size': package.price > 200000 ? '1.5rem' : '1.2rem'}">
+            <mat-icon>currency_rupee</mat-icon>
+            <span>₹{{ package.price | number }} per person</span>
+          </div>
+        </div>
+
+        <!-- Tabbed Content - Child Routes -->
+        <mat-tab-group [(selectedIndex)]="activeTab" animationDuration="300ms">
+          <mat-tab label="Overview">
+            <app-package-overview [package]="package" [destination]="destination"></app-package-overview>
+          </mat-tab>
+          <mat-tab label="Itinerary">
+            <app-package-itinerary [package]="package"></app-package-itinerary>
+          </mat-tab>
+          <mat-tab label="Reviews">
+            <app-package-reviews [packageId]="package.id"></app-package-reviews>
+          </mat-tab>
+        </mat-tab-group>
+
+        <div class="section">
+          <h2><mat-icon class="section-icon">event_available</mat-icon> Availability</h2>
+          <div 
+            class="availability-info"
+            [ngStyle]="{'border-left': '4px solid ' + getAvailabilityColor()}">
+            <div class="avail-row">
+              <mat-icon>flight_takeoff</mat-icon>
+              <p><strong>From:</strong> {{ package.availableFrom | date:'mediumDate' }}</p>
+            </div>
+            <div class="avail-row">
+              <mat-icon>flight_land</mat-icon>
+              <p><strong>To:</strong> {{ package.availableTo | date:'mediumDate' }}</p>
+            </div>
+            @if (daysUntilTrip > 0) {
+              <div class="countdown-bar">
+                <div class="countdown-value">{{ daysUntilTrip }}</div>
+                <div class="countdown-label">days until available</div>
+              </div>
+            }
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="card-actions-bar">
+        <button mat-raised-button color="primary" (click)="bookNow()" class="book-btn">
+          <mat-icon>flight_takeoff</mat-icon> Book Now — ₹{{ package.price | number }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  } @else {
+    <div class="loading-skeleton">
+      <div class="skeleton-header"></div>
+      <div class="skeleton-image"></div>
+      <div class="skeleton-text"></div>
+      <div class="skeleton-text short"></div>
+    </div>
+  }
+</div>

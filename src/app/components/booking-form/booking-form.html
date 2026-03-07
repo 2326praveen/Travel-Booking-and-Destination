@@ -1,0 +1,257 @@
+<div class="container">
+  <h1><mat-icon class="title-icon">flight_takeoff</mat-icon> Book Your Trip</h1>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-fill" [ngStyle]="{'width': formProgress + '%'}"></div>
+    <span class="progress-text">{{ formProgress }}% Complete</span>
+  </div>
+
+  <!-- Step Indicators -->
+  <div class="step-indicators">
+    <div class="step" [ngClass]="{'active': currentStep === 1, 'completed': isStep1Valid()}" (click)="goToStep(1)">
+      <div class="step-number">
+        @if (isStep1Valid()) { <mat-icon>check</mat-icon> } @else { 1 }
+      </div>
+      <span>Personal Info</span>
+    </div>
+    <div class="step-line" [ngClass]="{'filled': isStep1Valid()}"></div>
+    <div class="step" [ngClass]="{'active': currentStep === 2, 'completed': isStep2Valid()}" (click)="goToStep(2)">
+      <div class="step-number">
+        @if (isStep2Valid()) { <mat-icon>check</mat-icon> } @else { 2 }
+      </div>
+      <span>Trip Details</span>
+    </div>
+    <div class="step-line" [ngClass]="{'filled': isStep2Valid()}"></div>
+    <div class="step" [ngClass]="{'active': currentStep === 3}" (click)="goToStep(3)">
+      <div class="step-number">3</div>
+      <span>Confirm</span>
+    </div>
+  </div>
+
+  @if (package) {
+    <mat-card class="package-summary">
+      <mat-card-header>
+        <mat-card-title><mat-icon>inventory_2</mat-icon> {{ package.name }}</mat-card-title>
+        <mat-card-subtitle>
+          <mat-icon class="inline-icon">schedule</mat-icon> {{ package.duration }} Days |
+          <mat-icon class="inline-icon">currency_rupee</mat-icon> ₹{{ package.price | number }} per person
+        </mat-card-subtitle>
+      </mat-card-header>
+    </mat-card>
+  }
+
+  <mat-card class="booking-card">
+    <mat-card-content>
+      <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+
+        <!-- Step 1: Personal Info -->
+        <div class="step-content" [ngClass]="{'visible': currentStep === 1}">
+          <h2 class="step-title"><mat-icon>person</mat-icon> Personal Information</h2>
+          <div class="form-row">
+            <mat-form-field 
+              appearance="outline" 
+              class="full-width"
+              [ngClass]="{
+                'field-valid': bookingForm.get('fullName')?.valid && bookingForm.get('fullName')?.touched,
+                'field-invalid': bookingForm.get('fullName')?.invalid && bookingForm.get('fullName')?.touched
+              }">
+              <mat-label>Full Name</mat-label>
+              <input 
+                matInput 
+                formControlName="fullName" 
+                placeholder="Enter your full name"
+                [ngStyle]="{'border-left': bookingForm.get('fullName')?.touched ? (bookingForm.get('fullName')?.valid ? '3px solid #4caf50' : '3px solid #f44336') : 'none'}" />
+              <mat-icon matPrefix>person</mat-icon>
+              @if (bookingForm.get('fullName')?.hasError('required') && bookingForm.get('fullName')?.touched) {
+                <mat-error>Full name is required</mat-error>
+              }
+              @if (bookingForm.get('fullName')?.hasError('minlength')) {
+                <mat-error>Name must be at least 3 characters</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field 
+              appearance="outline" 
+              class="half-width"
+              [ngClass]="{
+                'field-valid': bookingForm.get('email')?.valid && bookingForm.get('email')?.touched,
+                'field-invalid': bookingForm.get('email')?.invalid && bookingForm.get('email')?.touched
+              }">
+              <mat-label>Email</mat-label>
+              <input 
+                matInput 
+                type="email" 
+                formControlName="email" 
+                placeholder="your@email.com"
+                [ngStyle]="{'border-left': bookingForm.get('email')?.touched ? (bookingForm.get('email')?.valid ? '3px solid #4caf50' : '3px solid #f44336') : 'none'}" />
+              <mat-icon matPrefix>email</mat-icon>
+              @if (bookingForm.get('email')?.hasError('required') && bookingForm.get('email')?.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (bookingForm.get('email')?.hasError('email')) {
+                <mat-error>Invalid email format</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field 
+              appearance="outline" 
+              class="half-width"
+              [ngClass]="{
+                'field-valid': bookingForm.get('phone')?.valid && bookingForm.get('phone')?.touched,
+                'field-invalid': bookingForm.get('phone')?.invalid && bookingForm.get('phone')?.touched
+              }">
+              <mat-label>Phone Number</mat-label>
+              <input 
+                matInput 
+                formControlName="phone" 
+                placeholder="1234567890"
+                [ngStyle]="{'border-left': bookingForm.get('phone')?.touched ? (bookingForm.get('phone')?.valid ? '3px solid #4caf50' : '3px solid #f44336') : 'none'}" />
+              <mat-icon matPrefix>phone</mat-icon>
+              @if (bookingForm.get('phone')?.hasError('required') && bookingForm.get('phone')?.touched) {
+                <mat-error>Phone is required</mat-error>
+              }
+              @if (bookingForm.get('phone')?.hasError('pattern')) {
+                <mat-error>Enter a valid 10-digit phone number</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="step-nav">
+            <span></span>
+            <button mat-raised-button color="primary" type="button" (click)="nextStep()" matTooltip="Go to trip details">
+              Next <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Trip Details -->
+        <div class="step-content" [ngClass]="{'visible': currentStep === 2}">
+          <h2 class="step-title"><mat-icon>map</mat-icon> Trip Details</h2>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Destination</mat-label>
+              <mat-select formControlName="selectedDestination" (selectionChange)="onDestinationChange()">
+                @for (dest of destinations; track dest.id) {
+                  <mat-option [value]="dest.id">{{ dest.name }}, {{ dest.country }}</mat-option>
+                }
+              </mat-select>
+              <mat-icon matPrefix>explore</mat-icon>
+              @if (bookingForm.get('selectedDestination')?.hasError('required') && bookingForm.get('selectedDestination')?.touched) {
+                <mat-error>Destination is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Package</mat-label>
+              <mat-select formControlName="selectedPackage" (selectionChange)="onPackageChange()">
+                @for (pkg of getPackagesForDestination(); track pkg.id) {
+                  <mat-option [value]="pkg.id">{{ pkg.name }} - ₹{{ pkg.price | number }}</mat-option>
+                }
+              </mat-select>
+              <mat-icon matPrefix>inventory_2</mat-icon>
+              @if (bookingForm.get('selectedPackage')?.hasError('required') && bookingForm.get('selectedPackage')?.touched) {
+                <mat-error>Package is required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Number of Travelers</mat-label>
+              <input matInput type="number" formControlName="numberOfTravelers" />
+              <mat-icon matPrefix>groups</mat-icon>
+              @if (bookingForm.get('numberOfTravelers')?.hasError('required')) {
+                <mat-error>Number of travelers is required</mat-error>
+              }
+              @if (bookingForm.get('numberOfTravelers')?.hasError('min')) {
+                <mat-error>At least 1 traveler required</mat-error>
+              }
+              @if (bookingForm.get('numberOfTravelers')?.hasError('max')) {
+                <mat-error>Maximum 10 travelers allowed</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Travel Date</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="travelDate" [min]="minDate" [max]="maxDate" />
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-icon matPrefix>calendar_today</mat-icon>
+              @if (bookingForm.get('travelDate')?.hasError('required') && bookingForm.get('travelDate')?.touched) {
+                <mat-error>Travel date is required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="step-nav">
+            <button mat-button type="button" (click)="prevStep()">
+              <mat-icon>arrow_back</mat-icon> Back
+            </button>
+            <button mat-raised-button color="primary" type="button" (click)="nextStep()">
+              Next <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Review & Confirm -->
+        <div class="step-content" [ngClass]="{'visible': currentStep === 3}">
+          <h2 class="step-title"><mat-icon>fact_check</mat-icon> Review & Confirm</h2>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Special Requests</mat-label>
+              <textarea matInput formControlName="specialRequests" rows="4" placeholder="Any special requests or dietary requirements?"></textarea>
+              <mat-icon matPrefix>note</mat-icon>
+            </mat-form-field>
+          </div>
+
+          @if (package) {
+            <div class="price-summary">
+              <div class="price-breakdown">
+                <div class="price-row">
+                  <span>Package Price</span>
+                  <span>₹{{ package.price | number }}</span>
+                </div>
+                <div class="price-row">
+                  <span>Travelers</span>
+                  <span>× {{ bookingForm.get('numberOfTravelers')?.value || 1 }}</span>
+                </div>
+                <div class="price-divider"></div>
+                <div class="price-row total">
+                  <span>Total Price</span>
+                  <span
+                    [ngStyle]="{
+                      'color': totalPrice > 500000 ? '#e91e63' : totalPrice > 200000 ? '#ff9800' : '#4caf50',
+                      'font-size': totalPrice > 500000 ? '2rem' : '1.8rem'
+                    }">
+                    ₹{{ totalPrice | number }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="step-nav">
+            <button mat-button type="button" (click)="prevStep()">
+              <mat-icon>arrow_back</mat-icon> Back
+            </button>
+            <button 
+              mat-raised-button 
+              color="primary" 
+              type="submit" 
+              [disabled]="!bookingForm.valid"
+              [ngClass]="{'pulse-animation': bookingForm.valid}"
+              [ngStyle]="{'opacity': bookingForm.valid ? '1' : '0.6'}"
+              class="confirm-btn">
+              <mat-icon>check_circle</mat-icon> Confirm Booking
+            </button>
+          </div>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

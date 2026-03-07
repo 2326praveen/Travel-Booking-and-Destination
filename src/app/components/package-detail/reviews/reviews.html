@@ -1,0 +1,35 @@
+<div class="reviews-section">
+  <h3>Traveler Reviews</h3>
+
+  <div class="rating-summary">
+    <div class="average-rating">
+      <span class="rating-number">{{ averageRating | number:'1.1-1' }}</span>
+      <div class="stars">
+        <mat-icon *ngFor="let s of getRatingStars(averageRating)" class="star filled">star</mat-icon>
+        <mat-icon *ngFor="let s of getEmptyStars(averageRating)" class="star empty">star_border</mat-icon>
+      </div>
+      <span class="review-count">Based on {{ reviews.length }} reviews</span>
+    </div>
+  </div>
+
+  <div class="reviews-list">
+    @for (review of reviews; track review.id) {
+      <div class="review-card">
+        <div class="review-header">
+          <div class="reviewer-info">
+            <span class="reviewer-avatar">{{ review.userName.charAt(0) }}</span>
+            <div>
+              <strong class="reviewer-name">{{ review.userName }}</strong>
+              <span class="review-date">{{ review.date | date:'mediumDate' }}</span>
+            </div>
+          </div>
+          <div class="review-rating">
+            <mat-icon *ngFor="let s of getRatingStars(review.rating)" class="star filled small">star</mat-icon>
+            <mat-icon *ngFor="let s of getEmptyStars(review.rating)" class="star empty small">star_border</mat-icon>
+          </div>
+        </div>
+        <p class="review-comment">{{ review.comment }}</p>
+      </div>
+    }
+  </div>
+</div>

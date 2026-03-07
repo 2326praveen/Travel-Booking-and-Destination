@@ -1,0 +1,183 @@
+<div class="container">
+  <h1><mat-icon class="title-icon">dashboard</mat-icon> My Bookings</h1>
+
+  <!-- Stats Summary -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <mat-icon>book_online</mat-icon>
+      <div class="stat-info">
+        <span class="stat-value">{{ bookings.length }}</span>
+        <span class="stat-label">Total Bookings</span>
+      </div>
+    </div>
+    <div class="stat-card confirmed">
+      <mat-icon>check_circle</mat-icon>
+      <div class="stat-info">
+        <span class="stat-value">{{ confirmedCount }}</span>
+        <span class="stat-label">Confirmed</span>
+      </div>
+    </div>
+    <div class="stat-card pending">
+      <mat-icon>hourglass_empty</mat-icon>
+      <div class="stat-info">
+        <span class="stat-value">{{ pendingCount }}</span>
+        <span class="stat-label">Pending</span>
+      </div>
+    </div>
+    <div class="stat-card upcoming">
+      <mat-icon>flight_takeoff</mat-icon>
+      <div class="stat-info">
+        <span class="stat-value">{{ upcomingTrips }}</span>
+        <span class="stat-label">Upcoming Trips</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter and Sort Controls -->
+  <div class="controls-section">
+    <div class="filter-controls">
+      <label><mat-icon class="label-icon">filter_list</mat-icon> Filter:</label>
+      <button 
+        *ngFor="let status of ['all', 'confirmed', 'pending', 'cancelled']"
+        (click)="onFilterStatus(status)"
+        [ngClass]="{'active': filterStatus === status}"
+        class="filter-btn"
+        [matTooltip]="'Show ' + status + ' bookings'">
+        {{ status | titlecase }}
+      </button>
+    </div>
+
+    <div class="sort-controls">
+      <label><mat-icon class="label-icon">sort</mat-icon> Sort:</label>
+      <button 
+        (click)="onSort('date')"
+        [ngClass]="{'active': sortBy === 'date'}"
+        class="sort-btn">
+        <mat-icon class="btn-icon">calendar_today</mat-icon> Date
+      </button>
+      <button 
+        (click)="onSort('price')"
+        [ngClass]="{'active': sortBy === 'price'}"
+        class="sort-btn">
+        <mat-icon class="btn-icon">attach_money</mat-icon> Price
+      </button>
+      <button 
+        (click)="onSort('status')"
+        [ngClass]="{'active': sortBy === 'status'}"
+        class="sort-btn">
+        <mat-icon class="btn-icon">label</mat-icon> Status
+      </button>
+    </div>
+
+    <div class="view-toggle">
+      <button (click)="toggleViewMode()" class="view-btn" [matTooltip]="viewMode === 'grid' ? 'Switch to list' : 'Switch to grid'">
+        <mat-icon>{{ viewMode === 'grid' ? 'view_list' : 'view_module' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="results-info" [ngStyle]="{'color': filteredBookings.length === 0 ? '#f44336' : '#4caf50'}">
+    <mat-icon>{{ filteredBookings.length > 0 ? 'check_circle' : 'info' }}</mat-icon>
+    Showing {{ filteredBookings.length }} booking(s)
+  </div>
+
+  @if (filteredBookings.length === 0 && filterStatus === 'all') {
+    <mat-card class="empty-state">
+      <mat-card-content>
+        <mat-icon class="empty-icon">luggage</mat-icon>
+        <h2>No bookings yet</h2>
+        <p>Start exploring destinations and book your dream trip!</p>
+        <button mat-raised-button color="primary" routerLink="/destinations" class="explore-btn">
+          <mat-icon>explore</mat-icon> Browse Destinations
+        </button>
+      </mat-card-content>
+    </mat-card>
+  } @else if (filteredBookings.length === 0) {
+    <mat-card class="empty-state">
+      <mat-card-content>
+        <mat-icon class="empty-icon">filter_list</mat-icon>
+        <h2>No bookings match your filter</h2>
+        <p>Try adjusting your filter criteria.</p>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <div 
+      [ngClass]="{'bookings-grid': viewMode === 'grid', 'bookings-list': viewMode === 'list'}">
+      @for (booking of filteredBookings; track booking.id) {
+        <mat-card 
+          class="booking-card"
+          [ngClass]="{
+            'selected': selectedBookingId === booking.id,
+            'past-booking': isPastBooking(booking.travelDate),
+            'cancelled-booking': booking.status === 'cancelled'
+          }"
+          (click)="selectBooking(booking.id)">
+          
+          <div class="card-status-bar" [ngStyle]="getStatusBadgeStyle(booking.status)"></div>
+          
+          <mat-card-header>
+            <mat-card-title>{{ booking.packageName }}</mat-card-title>
+            <mat-card-subtitle>
+              <mat-icon class="inline-icon">location_on</mat-icon> {{ booking.destinationName }}
+            </mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="booking-info">
+              <div class="info-row">
+                <mat-icon>calendar_today</mat-icon>
+                <span><strong>Travel Date:</strong> {{ booking.travelDate | date:'mediumDate' }}</span>
+              </div>
+
+              @if (!isPastBooking(booking.travelDate) && booking.status !== 'cancelled') {
+                <div class="trip-countdown">
+                  <mat-icon>timer</mat-icon>
+                  <span class="countdown-text">{{ getDaysUntilTrip(booking.travelDate) }} days to go!</span>
+                </div>
+              }
+              
+              <div class="info-row">
+                <mat-icon>people</mat-icon>
+                <span><strong>Travelers:</strong> {{ booking.numberOfTravelers }}</span>
+              </div>
+              
+              <div class="info-row">
+                <mat-icon>currency_rupee</mat-icon>
+                <span><strong>Total Price:</strong> ₹{{ booking.totalPrice | number }}</span>
+              </div>
+              
+              <div class="info-row">
+                <mat-icon>event</mat-icon>
+                <span><strong>Booked On:</strong> {{ booking.bookingDate | date:'mediumDate' }}</span>
+              </div>
+
+              @if (booking.specialRequests) {
+                <div class="info-row special-requests">
+                  <mat-icon>note</mat-icon>
+                  <span><strong>Special Requests:</strong> {{ booking.specialRequests }}</span>
+                </div>
+              }
+
+              <div class="status-row">
+                <mat-chip 
+                  [ngClass]="getStatusClass(booking.status)"
+                  [ngStyle]="getStatusBadgeStyle(booking.status)">
+                  <mat-icon class="chip-icon">{{ getStatusIcon(booking.status) }}</mat-icon>
+                  {{ booking.status | uppercase }}
+                </mat-chip>
+              </div>
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions>
+            @if (booking.status === 'confirmed' || booking.status === 'pending') {
+              <button mat-button color="warn" (click)="cancelBooking(booking.id)" class="cancel-btn">
+                <mat-icon>cancel</mat-icon> Cancel Booking
+              </button>
+            }
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

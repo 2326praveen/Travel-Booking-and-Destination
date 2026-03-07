@@ -1,0 +1,21 @@
+@if (package) {
+  <div class="itinerary-section">
+    <h3>Day-by-Day Itinerary</h3>
+    <p class="duration-info">{{ package.duration }} Days of Adventure</p>
+
+    <div class="timeline">
+      @for (item of package.itinerary; track $index) {
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <span class="day-number">{{ $index + 1 }}</span>
+          </div>
+          <div class="timeline-content">
+            <p>{{ item }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <p>Loading itinerary...</p>
+}

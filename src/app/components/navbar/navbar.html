@@ -1,0 +1,131 @@
+<mat-toolbar 
+  color="primary" 
+  class="navbar"
+  [ngClass]="{'scrolled': isScrolled}"
+  [ngStyle]="{'box-shadow': isScrolled ? '0 4px 12px rgba(0,0,0,0.3)' : '0 2px 4px rgba(0,0,0,0.1)'}">
+  
+  <mat-icon class="brand-icon">flight</mat-icon>
+  <span class="title" [ngStyle]="{'font-size': isScrolled ? '1.3rem' : '1.5rem'}">
+    {{ title }}
+  </span>
+  
+  <span class="spacer"></span>
+  
+  <!-- Desktop Navigation -->
+  <div class="desktop-nav">
+    <a 
+      mat-button 
+      routerLink="/home" 
+      routerLinkActive="active"
+      [ngClass]="{'nav-link': true}"
+      (click)="closeMenu()"
+      matTooltip="Go to Home">
+      <mat-icon>home</mat-icon>
+      Home
+    </a>
+    <a 
+      mat-button 
+      routerLink="/destinations" 
+      routerLinkActive="active"
+      [ngClass]="{'nav-link': true}"
+      (click)="closeMenu()"
+      matTooltip="Explore destinations">
+      <mat-icon>explore</mat-icon>
+      Destinations
+    </a>
+    <a 
+      mat-button 
+      routerLink="/dashboard" 
+      routerLinkActive="active"
+      [ngClass]="{'nav-link': true}"
+      (click)="closeMenu()"
+      matTooltip="Your bookings">
+      <mat-icon>dashboard</mat-icon>
+      Dashboard
+    </a>
+    <a 
+      mat-button 
+      routerLink="/about" 
+      routerLinkActive="active"
+      [ngClass]="{'nav-link': true}"
+      (click)="closeMenu()"
+      matTooltip="About us">
+      <mat-icon>info</mat-icon>
+      About
+    </a>
+    <a 
+      mat-button 
+      routerLink="/register" 
+      routerLinkActive="active"
+      [ngClass]="{'nav-link': true, 'register-link': true}"
+      (click)="closeMenu()"
+      matTooltip="Create account">
+      <mat-icon>person_add</mat-icon>
+      Register
+    </a>
+  </div>
+
+  <!-- Mobile Menu Toggle -->
+  <button 
+    mat-icon-button 
+    class="menu-toggle"
+    (click)="toggleMenu()"
+    [ngClass]="{'menu-active': isMenuOpen}"
+    matTooltip="Menu">
+    <mat-icon>{{ isMenuOpen ? 'close' : 'menu' }}</mat-icon>
+  </button>
+</mat-toolbar>
+
+<!-- Mobile Navigation Menu -->
+<div 
+  class="mobile-menu"
+  [ngClass]="{'open': isMenuOpen}"
+  [ngStyle]="{'transform': isMenuOpen ? 'translateX(0)' : 'translateX(100%)'}">
+  <a 
+    mat-button 
+    routerLink="/home" 
+    routerLinkActive="active"
+    (click)="closeMenu()">
+    <mat-icon>home</mat-icon>
+    Home
+  </a>
+  <a 
+    mat-button 
+    routerLink="/destinations" 
+    routerLinkActive="active"
+    (click)="closeMenu()">
+    <mat-icon>explore</mat-icon>
+    Destinations
+  </a>
+  <a 
+    mat-button 
+    routerLink="/dashboard" 
+    routerLinkActive="active"
+    (click)="closeMenu()">
+    <mat-icon>dashboard</mat-icon>
+    Dashboard
+  </a>
+  <a 
+    mat-button 
+    routerLink="/about" 
+    routerLinkActive="active"
+    (click)="closeMenu()">
+    <mat-icon>info</mat-icon>
+    About
+  </a>
+  <a 
+    mat-button 
+    routerLink="/register" 
+    routerLinkActive="active"
+    (click)="closeMenu()">
+    <mat-icon>person_add</mat-icon>
+    Register
+  </a>
+</div>
+
+<!-- Mobile Overlay -->
+<div 
+  class="mobile-overlay"
+  *ngIf="isMenuOpen"
+  (click)="closeMenu()"
+  [ngStyle]="{'opacity': isMenuOpen ? '1' : '0'}"></div>

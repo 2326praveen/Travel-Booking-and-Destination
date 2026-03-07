@@ -1,0 +1,121 @@
+<div class="register-container">
+  <mat-card class="register-card">
+    <div class="card-header-icon">
+      <mat-icon>person_add</mat-icon>
+    </div>
+
+    <mat-card-header>
+      <mat-card-title>Create Account</mat-card-title>
+      <mat-card-subtitle>Join Travel Explorer today</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Template-driven form -->
+      <form #registerForm="ngForm" (ngSubmit)="registerForm.valid && onSubmit()">
+        
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Username</mat-label>
+          <input 
+            matInput 
+            name="username"
+            [(ngModel)]="user.username"
+            #username="ngModel"
+            required
+            minlength="3"
+            placeholder="Choose a username" />
+          <mat-icon matPrefix>person</mat-icon>
+          @if (username.valid && username.touched) {
+            <mat-icon matSuffix class="field-ok">check_circle</mat-icon>
+          }
+          @if (username.invalid && username.touched) {
+            @if (username.errors?.['required']) {
+              <mat-error>Username is required</mat-error>
+            }
+            @if (username.errors?.['minlength']) {
+              <mat-error>Username must be at least 3 characters</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input 
+            matInput 
+            type="email"
+            name="email"
+            [(ngModel)]="user.email"
+            #email="ngModel"
+            required
+            email
+            placeholder="your@email.com" />
+          <mat-icon matPrefix>email</mat-icon>
+          @if (email.valid && email.touched) {
+            <mat-icon matSuffix class="field-ok">check_circle</mat-icon>
+          }
+          @if (email.invalid && email.touched) {
+            @if (email.errors?.['required']) {
+              <mat-error>Email is required</mat-error>
+            }
+            @if (email.errors?.['email']) {
+              <mat-error>Please enter a valid email</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input 
+            matInput 
+            [type]="hidePassword ? 'password' : 'text'"
+            name="password"
+            [(ngModel)]="user.password"
+            #password="ngModel"
+            required
+            minlength="6"
+            placeholder="Create a password" />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (password.invalid && password.touched) {
+            @if (password.errors?.['required']) {
+              <mat-error>Password is required</mat-error>
+            }
+            @if (password.errors?.['minlength']) {
+              <mat-error>Password must be at least 6 characters</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <!-- Password Strength Indicator -->
+        @if (user.password.length > 0) {
+          <div class="password-strength">
+            <div class="strength-bar">
+              <div class="strength-fill" 
+                [ngStyle]="{'width': (passwordStrength / 5 * 100) + '%', 'background-color': strengthColor}">
+              </div>
+            </div>
+            <span class="strength-label" [ngStyle]="{'color': strengthColor}">{{ strengthLabel }}</span>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="submit" 
+            [disabled]="registerForm.invalid"
+            class="register-btn"
+            [ngClass]="{'ready': registerForm.valid}">
+            <mat-icon>how_to_reg</mat-icon> Register
+          </button>
+        </div>
+
+        <p class="login-link">
+          Already have an account? 
+          <a routerLink="/home">Return to Home</a>
+        </p>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

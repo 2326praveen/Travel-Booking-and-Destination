@@ -1,0 +1,260 @@
+<div class="home-container">
+  <!-- Hero Carousel Section -->
+  <section class="hero-carousel" (mouseenter)="stopCarousel()" (mouseleave)="startCarousel()">
+    @for (slide of heroSlides; track $index) {
+      <div
+        class="hero-slide"
+        [ngClass]="{'active': currentSlide === $index, 'prev': currentSlide !== $index}"
+        [ngStyle]="{'background-image': 'linear-gradient(135deg, rgba(25,30,80,0.7), rgba(80,40,120,0.6)), url(' + slide.image + ')'}">
+        <div class="hero-content" *ngIf="currentSlide === $index">
+          <h1 class="hero-title">{{ slide.title }}</h1>
+          <p class="hero-subtitle">{{ slide.subtitle }}</p>
+
+          <!-- Quick Search Bar -->
+          <div class="hero-search-bar">
+            <mat-icon class="search-icon">search</mat-icon>
+            <input
+              type="text"
+              placeholder="Search destinations, countries..."
+              (input)="onSearchInput($event)"
+              (blur)="hideSearch()"
+              [value]="searchQuery" />
+            <div class="search-results" *ngIf="showSearchResults && searchResults.length > 0">
+              @for (result of searchResults; track result.id) {
+                <a class="search-result-item" routerLink="/destinations">
+                  <mat-icon>place</mat-icon>
+                  <div>
+                    <strong>{{ result.name }}</strong>
+                    <span>{{ result.country }}</span>
+                  </div>
+                  <div class="result-rating">
+                    <mat-icon class="mini-star">star</mat-icon> {{ result.rating }}
+                  </div>
+                </a>
+              }
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a mat-raised-button color="primary" routerLink="/destinations" class="hero-btn primary-btn">
+              <mat-icon>explore</mat-icon> Explore Destinations
+            </a>
+            <a mat-raised-button routerLink="/dashboard" class="hero-btn secondary-btn">
+              <mat-icon>dashboard</mat-icon> My Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Carousel Controls -->
+    <button class="carousel-btn prev-btn" (click)="prevSlide()">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <button class="carousel-btn next-btn" (click)="nextSlide()">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <div class="carousel-dots">
+      @for (slide of heroSlides; track $index) {
+        <button
+          class="dot"
+          [ngClass]="{'active': currentSlide === $index}"
+          (click)="goToSlide($index)">
+        </button>
+      }
+    </div>
+
+    <div class="carousel-progress">
+      <mat-progress-bar mode="determinate" [value]="((currentSlide + 1) / heroSlides.length) * 100"></mat-progress-bar>
+    </div>
+  </section>
+
+  <!-- Animated Stats Counter -->
+  <section class="stats-section">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-item">
+        <mat-icon class="stat-icon">{{ stat.icon }}</mat-icon>
+        <span class="stat-number">{{ stat.current | number }}{{ stat.suffix }}</span>
+        <span class="stat-label">{{ stat.label }}</span>
+      </div>
+    }
+  </section>
+
+  <!-- Top Destinations with interactive reveal -->
+  <section class="section">
+    <h2 class="section-title">
+      <mat-icon class="title-icon">explore</mat-icon>
+      Top Rated Destinations
+    </h2>
+    <p class="section-subtitle">Handpicked destinations loved by travelers worldwide</p>
+    <div class="destinations-grid">
+      @for (dest of topDestinations; track dest.id; let i = $index) {
+        <mat-card class="destination-card" routerLink="/destinations" [ngStyle]="{'animation-delay': (i * 0.12) + 's'}">
+          <div class="card-image-wrapper">
+            <img mat-card-image [src]="dest.imageUrl" [alt]="dest.name" />
+            <div class="card-overlay">
+              <span class="overlay-text">Explore</span>
+              <mat-icon>arrow_forward</mat-icon>
+            </div>
+            <div class="card-badge" *ngIf="dest.rating >= 4.5">
+              <mat-icon>emoji_events</mat-icon> Top Rated
+            </div>
+          </div>
+          <mat-card-content>
+            <h3>{{ dest.name }}</h3>
+            <p class="country"><mat-icon class="inline-icon">place</mat-icon> {{ dest.country }}</p>
+            <div class="rating">
+              @for (star of [1,2,3,4,5]; track star) {
+                <mat-icon class="star" [ngClass]="{'filled': star <= dest.rating, 'half': star > dest.rating && star - 1 < dest.rating}">
+                  {{ star <= dest.rating ? 'star' : (star - 1 < dest.rating ? 'star_half' : 'star_border') }}
+                </mat-icon>
+              }
+              <span class="rating-value">{{ dest.rating }}</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </section>
+
+  <!-- Featured Packages with hover effects -->
+  <section class="section featured-section">
+    <h2 class="section-title">
+      <mat-icon class="title-icon">card_travel</mat-icon>
+      Featured Packages
+    </h2>
+    <p class="section-subtitle">Best value travel packages for your next adventure</p>
+    <div class="packages-grid">
+      @for (pkg of featuredPackages; track pkg.id; let i = $index) {
+        <mat-card class="package-card" [ngStyle]="{'animation-delay': (i * 0.15) + 's'}">
+          <div class="card-image-wrapper">
+            <img mat-card-image [src]="pkg.imageUrl" [alt]="pkg.name" />
+            <div class="card-overlay">
+              <span class="overlay-text">View Details</span>
+              <mat-icon>visibility</mat-icon>
+            </div>
+            <div class="price-tag">₹{{ pkg.price | number }}</div>
+          </div>
+          <mat-card-content>
+            <h3>{{ pkg.name }}</h3>
+            <p class="description">{{ pkg.description }}</p>
+            <div class="meta">
+              <span class="duration"><mat-icon>schedule</mat-icon> {{ pkg.duration }} Days</span>
+              <span class="price">₹{{ pkg.price | number }}</span>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <a mat-raised-button color="primary" [routerLink]="['/package', pkg.id]" class="details-btn">
+              <mat-icon>flight_takeoff</mat-icon> View Details
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  </section>
+
+  <!-- Interactive Features Section -->
+  <section class="section features-section">
+    <h2 class="section-title">
+      <mat-icon class="title-icon">auto_awesome</mat-icon>
+      Why Choose Us
+    </h2>
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon-wrapper">
+          <mat-icon class="feature-icon">verified</mat-icon>
+        </div>
+        <h3>Trusted By Thousands</h3>
+        <p>Over 10,000 happy travelers have explored the world with us.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrapper">
+          <mat-icon class="feature-icon">support_agent</mat-icon>
+        </div>
+        <h3>24/7 Support</h3>
+        <p>Our travel experts are always available to assist you.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrapper">
+          <mat-icon class="feature-icon">price_check</mat-icon>
+        </div>
+        <h3>Best Price Guarantee</h3>
+        <p>We promise the best value for your money on all packages.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon-wrapper">
+          <mat-icon class="feature-icon">security</mat-icon>
+        </div>
+        <h3>Secure Booking</h3>
+        <p>Your personal and payment information is always protected.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Ticker -->
+  <section class="section testimonials-section">
+    <h2 class="section-title">
+      <mat-icon class="title-icon">format_quote</mat-icon>
+      What Travelers Say
+    </h2>
+    <div class="testimonials-ticker">
+      <div class="ticker-track">
+        <div class="testimonial-card">
+          <p>"An absolutely magical experience! The Paris package was beyond our expectations."</p>
+          <div class="testimonial-author">
+            <mat-icon>account_circle</mat-icon>
+            <span>Priya S. — Paris Trip</span>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>"Seamless booking process and the team was so helpful with our custom itinerary."</p>
+          <div class="testimonial-author">
+            <mat-icon>account_circle</mat-icon>
+            <span>Rahul M. — Tokyo Adventure</span>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>"Best value for money! We got a luxury experience at budget prices."</p>
+          <div class="testimonial-author">
+            <mat-icon>account_circle</mat-icon>
+            <span>Anita K. — Bali Retreat</span>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>"The local guide recommendations were spot-on. Unforgettable trip to New York!"</p>
+          <div class="testimonial-author">
+            <mat-icon>account_circle</mat-icon>
+            <span>Vikram T. — NYC Explorer</span>
+          </div>
+        </div>
+        <!-- Duplicate for seamless loop -->
+        <div class="testimonial-card">
+          <p>"An absolutely magical experience! The Paris package was beyond our expectations."</p>
+          <div class="testimonial-author">
+            <mat-icon>account_circle</mat-icon>
+            <span>Priya S. — Paris Trip</span>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>"Seamless booking process and the team was so helpful with our custom itinerary."</p>
+          <div class="testimonial-author">
+            <mat-icon>account_circle</mat-icon>
+            <span>Rahul M. — Tokyo Adventure</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>Ready for Your Next Adventure?</h2>
+      <p>Join thousands of travelers who've discovered their dream destinations with us</p>
+      <a mat-raised-button routerLink="/destinations" class="cta-btn">
+        <mat-icon>rocket_launch</mat-icon> Start Exploring Now
+      </a>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,39 @@
+<app-navbar></app-navbar>
+<main class="app-container">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Scroll to Top Button -->
+<button 
+  class="scroll-to-top"
+  [class.show]="showScrollTop"
+  (click)="scrollToTop()"
+  aria-label="Scroll to top">
+  <mat-icon>arrow_upward</mat-icon>
+</button>
+
+<footer class="app-footer">
+  <div class="footer-content">
+    <div class="footer-section">
+      <h3>Travel Explorer</h3>
+      <p>Your gateway to amazing destinations worldwide</p>
+    </div>
+    <div class="footer-section">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a routerLink="/home">Home</a></li>
+        <li><a routerLink="/destinations">Destinations</a></li>
+        <li><a routerLink="/dashboard">Dashboard</a></li>
+        <li><a routerLink="/about">About</a></li>
+      </ul>
+    </div>
+    <div class="footer-section">
+      <h4>Contact</h4>
+      <p>Email: info@travelexplorer.com</p>
+      <p>Phone: +1 (555) 123-4567</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Travel Explorer. All rights reserved.</p>
+  </div>
+</footer>

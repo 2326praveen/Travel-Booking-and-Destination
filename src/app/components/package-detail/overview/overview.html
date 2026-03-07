@@ -1,0 +1,59 @@
+@if (package && destination) {
+  <div class="overview-section">
+    <h3>Package Overview</h3>
+    <p class="description">{{ package.description }}</p>
+
+    <div class="details-grid">
+      <div class="detail-item">
+        <span class="label">Destination</span>
+        <span class="value">{{ destination.name }}, {{ destination.country }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Duration</span>
+        <span class="value">{{ package.duration }} Days</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Price</span>
+        <span class="value price">₹{{ package.price | number }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Availability</span>
+        <span class="value">{{ package.availableFrom | date:'mediumDate' }} - {{ package.availableTo | date:'mediumDate' }}</span>
+      </div>
+    </div>
+
+    <div class="inclusions-exclusions">
+      <div class="inclusions">
+        <h4>What's Included</h4>
+        <ul>
+          @for (item of package.inclusions; track item) {
+            <li><span class="icon included">✓</span> {{ item }}</li>
+          }
+        </ul>
+      </div>
+      <div class="exclusions">
+        <h4>Not Included</h4>
+        <ul>
+          @for (item of package.exclusions; track item) {
+            <li><span class="icon excluded">✗</span> {{ item }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="destination-info">
+      <h4>About {{ destination.name }}</h4>
+      <p>{{ destination.description }}</p>
+      <div class="activities">
+        <strong>Popular Activities:</strong>
+        <span class="activity-tags">
+          @for (activity of destination.popularActivities; track activity) {
+            <span class="activity-tag">{{ activity }}</span>
+          }
+        </span>
+      </div>
+    </div>
+  </div>
+} @else {
+  <p>Loading overview...</p>
+}

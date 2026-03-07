@@ -1,0 +1,51 @@
+.itinerary-section { padding: 16px 0; }
+.duration-info { color: #666; margin-bottom: 24px; font-size: 1.1rem; }
+
+.timeline { position: relative; padding-left: 40px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, #1976d2, #42a5f5);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 24px;
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+.timeline-marker {
+  position: absolute;
+  left: -40px;
+  width: 36px;
+  height: 36px;
+  background: #1976d2;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+.day-number { color: white; font-weight: bold; font-size: 0.85rem; }
+
+.timeline-content {
+  background: #f8f9fa;
+  padding: 16px 20px;
+  border-radius: 8px;
+  border-left: 3px solid #1976d2;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.timeline-content:hover {
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.timeline-content p { margin: 0; line-height: 1.5; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
