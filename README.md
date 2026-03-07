@@ -1,7 +1,7 @@
 # Travel Booking and Destination Explorer
 
-🚀 **Live Demo**: [https://travel-booking-jyzbupfif-2326praveens-projects.vercel.app](https://travel-booking-jyzbupfif-2326praveens-projects.vercel.app)  
-📅 **Last Deployed**: January 23, 2026
+🚀 **Live Demo**: [https://travel-booking-app-git-main-2326praveens-projects.vercel.app](https://travel-booking-app-git-main-2326praveens-projects.vercel.app)  
+📅 **Last Deployed**: March 7, 2026
 
 A modern Angular application for browsing travel destinations, viewing travel packages, and booking trips. Built with Angular 21, TypeScript, and Angular Material.
 
